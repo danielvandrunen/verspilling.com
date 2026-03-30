@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>verspilling.</title>
+  <meta name="description" content="Iets groots is op komst.">
+  <meta name="theme-color" content="#050510">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #050510;
+      color: #e2e8f0;
+      min-height: 100dvh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    canvas#bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* ── Overlay ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      pointer-events: none;
+    }
+
+    .overlay > * { pointer-events: auto; }
+
+    /* ── Content ── */
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .eyebrow {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: rgba(163, 163, 194, 0.5);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: enter 1s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+    }
+
+    h1 {
+      font-size: clamp(3.5rem, 11vw, 9rem);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 0.85;
+      color: #e2e8f0;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: enter 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards;
+      /* subtle integration with 3D */
+      text-shadow: 0 0 80px rgba(99, 102, 241, 0.08);
+    }
+
+    h1 .dot {
+      color: #818cf8;
+      text-shadow: 0 0 40px rgba(129, 140, 248, 0.4);
+    }
+
+    .tagline {
+      font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+      font-weight: 200;
+      color: rgba(163, 163, 194, 0.6);
+      letter-spacing: 0.02em;
+      line-height: 1.7;
+      max-width: 340px;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: enter 1s cubic-bezier(0.16, 1, 0.3, 1) 1.3s forwards;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(163, 163, 194, 0.4);
+      text-decoration: none;
+      padding: 0.6rem 0;
+      position: relative;
+      transition: color 0.4s ease;
+      cursor: pointer;
+      opacity: 0;
+      animation: enter 1s cubic-bezier(0.16, 1, 0.3, 1) 1.7s forwards;
+    }
+
+    .cta::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #818cf8;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cta:hover { color: #e2e8f0; }
+    .cta:hover::after { transform: scaleX(1); }
+    .cta:focus-visible { outline: 1px solid #818cf8; outline-offset: 8px; }
+
+    .cta svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cta:hover svg { transform: translateX(3px); }
+
+    /* ── Footer ── */
+    .foot {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      text-align: center;
+      font-size: 0.55rem;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(163, 163, 194, 0.2);
+      pointer-events: none;
+      opacity: 0;
+      animation: enter 1s cubic-bezier(0.16, 1, 0.3, 1) 2.2s forwards;
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(30px); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .tagline { font-size: 0.85rem; max-width: 280px; }
+    }
+
+    ::selection { background: #4f46e5; color: #fff; }
+  </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="overlay">
+  <div class="hero">
+    <p class="eyebrow">Coming soon</p>
+    <h1>verspilling<span class="dot">.</span></h1>
+    <p class="tagline">Niets gaat verloren.<br>Alles transformeert.</p>
+    <a href="mailto:hello@verspilling.com" class="cta">
+      Op de hoogte blijven
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.5 8h9M9 4.5L12.5 8 9 11.5"/>
+      </svg>
+    </a>
+  </div>
+</div>
+
+<footer class="foot">&copy; 2026 verspilling.com</footer>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+// ─── Renderer ───
+const canvas = document.getElementById('bg');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+// ─── Scene ───
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050510);
+scene.fog = new THREE.FogExp2(0x050510, 0.06);
+
+// ─── Camera ───
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 6);
+
+// ─── Post-processing ───
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  1.4, 0.7, 0.1
+);
+composer.addPass(bloom);
+
+// ─── Black Hole void ───
+const voidGeo = new THREE.SphereGeometry(0.7, 64, 64);
+const voidMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+const voidSphere = new THREE.Mesh(voidGeo, voidMat);
+voidSphere.position.set(0, 0, -0.5);
+scene.add(voidSphere);
+
+// Event horizon glow ring
+const horizonGeo = new THREE.TorusGeometry(0.85, 0.04, 16, 100);
+const horizonMat = new THREE.MeshBasicMaterial({
+  color: 0x6366f1,
+  transparent: true,
+  opacity: 0.3,
+});
+const horizon = new THREE.Mesh(horizonGeo, horizonMat);
+horizon.position.z = -0.5;
+scene.add(horizon);
+
+// Outer distortion ring
+const distortGeo = new THREE.TorusGeometry(1.1, 0.015, 16, 128);
+const distortMat = new THREE.MeshBasicMaterial({
+  color: 0xa78bfa,
+  transparent: true,
+  opacity: 0.12,
+});
+const distort = new THREE.Mesh(distortGeo, distortMat);
+distort.position.z = -0.5;
+scene.add(distort);
+
+// ─── Orb in front of black hole ───
+const icoGeo = new THREE.IcosahedronGeometry(0.45, 4);
+const originalPositions = icoGeo.attributes.position.array.slice();
+
+const icoMat = new THREE.MeshStandardMaterial({
+  color: 0x0d0d25,
+  roughness: 0.25,
+  metalness: 1.0,
+  emissive: 0x4338ca,
+  emissiveIntensity: 0.2,
+});
+
+const ico = new THREE.Mesh(icoGeo, icoMat);
+ico.position.set(0, 0, 0.6);
+scene.add(ico);
+
+// Wireframe shell
+const wireGeo = new THREE.IcosahedronGeometry(0.48, 2);
+const wireMat = new THREE.MeshBasicMaterial({
+  color: 0x6366f1,
+  wireframe: true,
+  transparent: true,
+  opacity: 0.08,
+});
+const wire = new THREE.Mesh(wireGeo, wireMat);
+wire.position.copy(ico.position);
+scene.add(wire);
+
+// Orb inner glow
+const glowGeo = new THREE.SphereGeometry(0.25, 32, 32);
+const glowMat = new THREE.MeshBasicMaterial({
+  color: 0x818cf8,
+  transparent: true,
+  opacity: 0.1,
+});
+const glow = new THREE.Mesh(glowGeo, glowMat);
+glow.position.copy(ico.position);
+scene.add(glow);
+
+// ─── Accretion disc (particles spiraling into black hole) ───
+const accCount = 600;
+const dummy = new THREE.Object3D();
+const accGeo = new THREE.SphereGeometry(0.012, 4, 4);
+const accMat = new THREE.MeshBasicMaterial({
+  color: 0x818cf8,
+  transparent: true,
+  opacity: 0.8,
+});
+const accretion = new THREE.InstancedMesh(accGeo, accMat, accCount);
+// Per-instance color
+const accColors = new Float32Array(accCount * 3);
+const accData = [];
+
+for (let i = 0; i < accCount; i++) {
+  const angle = Math.random() * Math.PI * 2;
+  const r = 0.9 + Math.random() * 4.5;
+  const ySpread = (Math.random() - 0.5) * 0.3 * (r / 3);
+  const speed = 0.15 + (1 / (r * 0.5)) * 0.6;
+  const inwardSpeed = 0.01 + Math.random() * 0.02;
+
+  accData.push({ angle, r, y: ySpread, speed, inwardSpeed, baseR: r, baseY: ySpread });
+
+  // Color: hot near center (white-blue), cool far out (indigo)
+  const heat = 1 - Math.min(r / 5, 1);
+  const cr = 0.35 + heat * 0.65;
+  const cg = 0.35 + heat * 0.55;
+  const cb = 0.85 + heat * 0.15;
+  accColors[i * 3] = cr;
+  accColors[i * 3 + 1] = cg;
+  accColors[i * 3 + 2] = cb;
+
+  dummy.position.set(Math.cos(angle) * r, ySpread, Math.sin(angle) * r - 0.5);
+  dummy.scale.setScalar(0.4 + Math.random() * 0.8);
+  dummy.updateMatrix();
+  accretion.setMatrixAt(i, dummy.matrix);
+}
+
+accretion.instanceColor = new THREE.InstancedBufferAttribute(accColors, 3);
+accretion.instanceMatrix.needsUpdate = true;
+scene.add(accretion);
+
+// ─── Far field particles (ambient dust being pulled in) ───
+const dustCount = 800;
+const dustGeo = new THREE.SphereGeometry(0.006, 3, 3);
+const dustMat = new THREE.MeshBasicMaterial({
+  color: 0x6366f1,
+  transparent: true,
+  opacity: 0.5,
+});
+const dust = new THREE.InstancedMesh(dustGeo, dustMat, dustCount);
+const dustData = [];
+
+for (let i = 0; i < dustCount; i++) {
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  const r = 3 + Math.random() * 14;
+  const x = r * Math.sin(phi) * Math.cos(theta);
+  const y = r * Math.sin(phi) * Math.sin(theta);
+  const z = r * Math.cos(phi);
+
+  dustData.push({
+    x, y, z,
+    vx: 0, vy: 0, vz: 0,
+    baseX: x, baseY: y, baseZ: z,
+    life: Math.random(),
+    scale: 0.3 + Math.random() * 1.2,
+    offset: Math.random() * Math.PI * 2,
+  });
+
+  dummy.position.set(x, y, z);
+  dummy.scale.setScalar(dustData[i].scale);
+  dummy.updateMatrix();
+  dust.setMatrixAt(i, dummy.matrix);
+}
+
+dust.instanceMatrix.needsUpdate = true;
+scene.add(dust);
+
+// ─── Lighting ───
+// Key light — directional from upper right
+const keyLight = new THREE.DirectionalLight(0xc4b5fd, 0.8);
+keyLight.position.set(4, 5, 3);
+scene.add(keyLight);
+
+// Rim light — from behind
+const rimLight = new THREE.DirectionalLight(0x6366f1, 0.5);
+rimLight.position.set(-3, 2, -5);
+scene.add(rimLight);
+
+// Ambient — very subtle
+scene.add(new THREE.AmbientLight(0x1e1b4b, 0.3));
+
+// Point light in center for glow
+const centerLight = new THREE.PointLight(0x818cf8, 2, 8, 2);
+centerLight.position.set(0, 0, 0);
+scene.add(centerLight);
+
+// ─── Mouse ───
+let mx = 0, my = 0, tmx = 0, tmy = 0;
+window.addEventListener('mousemove', e => {
+  tmx = (e.clientX / window.innerWidth - 0.5) * 2;
+  tmy = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// ─── Animate ───
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // Smooth mouse
+  mx += (tmx - mx) * 0.03;
+  my += (tmy - my) * 0.03;
+
+  // Camera parallax
+  camera.position.x = mx * 0.8;
+  camera.position.y = -my * 0.5;
+  camera.lookAt(0, 0, -0.5);
+
+  // ── Black hole horizon pulse ──
+  const breathe = Math.sin(t * 0.7) * 0.5 + 0.5;
+  horizon.rotation.x = Math.PI / 2 + Math.sin(t * 0.15) * 0.15;
+  horizon.rotation.z = t * 0.1;
+  horizonMat.opacity = 0.15 + breathe * 0.2;
+  const hScale = 1 + breathe * 0.05;
+  horizon.scale.set(hScale, hScale, hScale);
+
+  distort.rotation.x = Math.PI / 2 + Math.sin(t * 0.12) * 0.1;
+  distort.rotation.z = -t * 0.06;
+  distortMat.opacity = 0.06 + breathe * 0.08;
+
+  // ── Morph orb ──
+  const pos = icoGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const ox = originalPositions[i * 3];
+    const oy = originalPositions[i * 3 + 1];
+    const oz = originalPositions[i * 3 + 2];
+    const noise = Math.sin(ox * 3 + t * 0.8) * Math.sin(oy * 3 + t * 0.6) * Math.cos(oz * 3 + t * 0.5) * 0.1;
+    pos.setXYZ(i, ox * (1 + noise), oy * (1 + noise), oz * (1 + noise));
+  }
+  pos.needsUpdate = true;
+  icoGeo.computeVertexNormals();
+
+  ico.rotation.y = t * 0.12;
+  ico.rotation.x = Math.sin(t * 0.06) * 0.15;
+  wire.rotation.y = t * 0.09;
+  wire.rotation.x = Math.sin(t * 0.05) * 0.1;
+  wire.rotation.z = t * 0.03;
+  wire.position.copy(ico.position);
+
+  glow.scale.setScalar(0.3 + breathe * 0.2);
+  glowMat.opacity = 0.06 + breathe * 0.08;
+  glow.position.copy(ico.position);
+
+  centerLight.intensity = 1.5 + breathe * 2;
+  icoMat.emissiveIntensity = 0.15 + breathe * 0.2;
+
+  // ── Accretion disc — particles spiral into black hole ──
+  for (let i = 0; i < accCount; i++) {
+    const p = accData[i];
+
+    // Orbit
+    p.angle += p.speed * 0.008;
+
+    // Slowly spiral inward
+    p.r -= p.inwardSpeed * 0.008;
+
+    // Flatten toward disc plane as they get closer
+    const flattenFactor = Math.max(0, p.r / p.baseR);
+    p.y = p.baseY * flattenFactor;
+
+    // Respawn when swallowed
+    if (p.r < 0.3) {
+      p.r = p.baseR;
+      p.angle = Math.random() * Math.PI * 2;
+      p.y = p.baseY;
+    }
+
+    const x = Math.cos(p.angle) * p.r;
+    const z = Math.sin(p.angle) * p.r - 0.5;
+
+    // Scale shrinks as it approaches center
+    const s = 0.3 + (p.r / p.baseR) * 0.8;
+
+    // Brightness increases near center
+    const heat = 1 - Math.min(p.r / 3, 1);
+    accColors[i * 3] = 0.3 + heat * 0.7;
+    accColors[i * 3 + 1] = 0.3 + heat * 0.5;
+    accColors[i * 3 + 2] = 0.8 + heat * 0.2;
+
+    dummy.position.set(x, p.y, z);
+    dummy.scale.setScalar(s);
+    dummy.updateMatrix();
+    accretion.setMatrixAt(i, dummy.matrix);
+  }
+  accretion.instanceColor.needsUpdate = true;
+  accretion.instanceMatrix.needsUpdate = true;
+
+  // ── Dust particles — gravitational pull toward center ──
+  const CENTER = new THREE.Vector3(0, 0, -0.5);
+  for (let i = 0; i < dustCount; i++) {
+    const p = dustData[i];
+    const dx = CENTER.x - p.x;
+    const dy = CENTER.y - p.y;
+    const dz = CENTER.z - p.z;
+    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+    // Gravitational acceleration (stronger when closer)
+    const gravity = 0.015 / (dist * dist + 0.5);
+
+    // Add tangential velocity for spiral effect
+    const tx = -dz;
+    const tz = dx;
+    const tangentLen = Math.sqrt(tx * tx + tz * tz) || 1;
+
+    p.vx += dx * gravity + (tx / tangentLen) * gravity * 2;
+    p.vy += dy * gravity * 0.3;
+    p.vz += dz * gravity + (tz / tangentLen) * gravity * 2;
+
+    // Damping
+    p.vx *= 0.998;
+    p.vy *= 0.998;
+    p.vz *= 0.998;
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.z += p.vz;
+
+    // Respawn when swallowed
+    if (dist < 0.8) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const r = 5 + Math.random() * 12;
+      p.x = r * Math.sin(phi) * Math.cos(theta);
+      p.y = r * Math.sin(phi) * Math.sin(theta);
+      p.z = r * Math.cos(phi);
+      p.vx = 0; p.vy = 0; p.vz = 0;
+    }
+
+    // Scale: smaller when closer (being compressed)
+    const sFactor = Math.min(dist / 3, 1);
+    dummy.position.set(p.x, p.y, p.z);
+    dummy.scale.setScalar(p.scale * (0.2 + sFactor * 0.8));
+    dummy.updateMatrix();
+    dust.setMatrixAt(i, dummy.matrix);
+  }
+  dust.instanceMatrix.needsUpdate = true;
+
+  composer.render();
+}
+
+animate();
+
+// ─── Resize ───
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
